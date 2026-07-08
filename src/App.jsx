@@ -41,6 +41,8 @@ const T = {
     proyectos: "Proyectos",
     volver: "← Volver",
     galeria: "Galería",
+    ampliar: "Ampliar imagen",
+    cerrar: "Cerrar",
     descargarCV: "Descargar CV",
     aboutTitle: "Sobre mí",
     aboutSub: "Quién soy.",
@@ -80,6 +82,8 @@ const T = {
     proyectos: "Projects",
     volver: "← Back",
     galeria: "Gallery",
+    ampliar: "Enlarge image",
+    cerrar: "Close",
     descargarCV: "Download CV",
     aboutTitle: "About",
     aboutSub: "Who I am.",
@@ -241,6 +245,7 @@ const PROYECTOS = [
     },
     imagenes: [
       { src: "/img/phishcheck-report.png", caption: { es: "Informe de un correo de phishing", en: "Phishing email report" } },
+      { src: "/img/phishcheck-json.png", caption: { es: "Salida en JSON para integrar con otras herramientas", en: "JSON output to integrate with other tools" } },
     ],
     link: "https://github.com/c4r0nt/PhishCheck",
   },
@@ -890,87 +895,140 @@ const ProjectRow = ({ project, dark, lang, onOpen }) => {
 };
 
 /* Página de detalle de un proyecto */
-const ProjectDetail = ({ project, dark, lang, t, onBack }) => (
-  <div>
-    <FadeIn>
-      <button
-        onClick={onBack}
-        className={`text-sm mb-6 transition-colors ${dark ? "text-gray-400 hover:text-white" : "text-gray-500 hover:text-gray-900"}`}
-      >
-        {t.volver}
-      </button>
-      <h1 className="text-3xl font-bold">{tx(project.nombre, lang)}</h1>
-      <div className="flex flex-wrap gap-2 mt-3 mb-6">
-        {project.pills.map((p) => (
-          <span key={p.name} className="text-xs px-2 py-1 rounded-full text-white" style={{ backgroundColor: p.color }}>
-            {p.name}
-          </span>
-        ))}
-      </div>
-    </FadeIn>
+const ProjectDetail = ({ project, dark, lang, t, onBack }) => {
+  const [zoom, setZoom] = useState(null); // {src, caption} de la imagen ampliada
 
-    <FadeIn delay={0.15}>
-      <div className="space-y-4">
-        {tx(project.contenido, lang).map((parrafo, i) => (
-          <p key={i} className="text-sm sm:text-base leading-relaxed">{parrafo}</p>
-        ))}
-      </div>
-    </FadeIn>
+  // cerrar el visor con la tecla Escape
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e) => { if (e.key === "Escape") setZoom(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoom]);
 
-    {project.imagenes && project.imagenes.length > 0 && (
-      <FadeIn delay={0.3}>
-        <h2 className="text-lg font-semibold mt-8 mb-3">{t.galeria}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {project.imagenes.map((img, i) => (
-            <figure key={i}>
-              {img.src ? (
-                <img
-                  src={img.src}
-                  alt={tx(img.caption, lang)}
-                  loading="lazy"
-                  className={`w-full rounded-xl border ${dark ? "border-gray-800" : "border-gray-200"}`}
-                  onError={(e) => {
-                    // si la imagen no carga, mostramos el marcador de posición
-                    e.currentTarget.style.display = "none";
-                    e.currentTarget.nextElementSibling.style.display = "flex";
-                  }}
-                />
-              ) : null}
-              <div
-                style={{ display: img.src ? "none" : "flex" }}
-                className={`w-full aspect-video rounded-xl border items-center justify-center ${
-                  dark ? "border-gray-800 bg-gray-900 text-gray-600" : "border-gray-200 bg-gray-50 text-gray-400"
-                }`}
-              >
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <circle cx="9" cy="10" r="1.5" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 15l-4.5-4.5L9 18" />
-                </svg>
-              </div>
-              <figcaption className={`text-xs mt-1.5 ${dark ? "text-gray-500" : "text-gray-400"}`}>
-                {tx(img.caption, lang)}
-              </figcaption>
-            </figure>
+  return (
+    <div>
+      <FadeIn>
+        <button
+          onClick={onBack}
+          className={`text-sm mb-6 transition-colors ${dark ? "text-gray-400 hover:text-white" : "text-gray-500 hover:text-gray-900"}`}
+        >
+          {t.volver}
+        </button>
+        <h1 className="text-3xl font-bold">{tx(project.nombre, lang)}</h1>
+        <div className="flex flex-wrap gap-2 mt-3 mb-6">
+          {project.pills.map((p) => (
+            <span key={p.name} className="text-xs px-2 py-1 rounded-full text-white" style={{ backgroundColor: p.color }}>
+              {p.name}
+            </span>
           ))}
         </div>
       </FadeIn>
-    )}
 
-    {project.link && (
-      <FadeIn delay={0.4}>
-        <a
-          href={project.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block mt-8 text-sm font-medium px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors"
-        >
-          GitHub ↗
-        </a>
+      <FadeIn delay={0.15}>
+        <div className="space-y-4">
+          {tx(project.contenido, lang).map((parrafo, i) => (
+            <p key={i} className="text-sm sm:text-base leading-relaxed">{parrafo}</p>
+          ))}
+        </div>
       </FadeIn>
-    )}
-  </div>
-);
+
+      {project.imagenes && project.imagenes.length > 0 && (
+        <FadeIn delay={0.3}>
+          <h2 className="text-lg font-semibold mt-8 mb-3">{t.galeria}</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {project.imagenes.map((img, i) => (
+              <figure key={i}>
+                {img.src ? (
+                  <button
+                    type="button"
+                    onClick={() => setZoom({ src: img.src, caption: tx(img.caption, lang) })}
+                    className="block w-full group relative cursor-zoom-in"
+                    aria-label={t.ampliar}
+                  >
+                    <img
+                      src={img.src}
+                      alt={tx(img.caption, lang)}
+                      loading="lazy"
+                      className={`w-full rounded-xl border transition-opacity group-hover:opacity-90 ${dark ? "border-gray-800" : "border-gray-200"}`}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                        e.currentTarget.parentElement.nextElementSibling.style.display = "flex";
+                      }}
+                    />
+                    {/* icono de lupa al pasar el ratón */}
+                    <span className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 rounded-md p-1.5">
+                      <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7" />
+                        <path strokeLinecap="round" d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
+                      </svg>
+                    </span>
+                  </button>
+                ) : null}
+                <div
+                  style={{ display: img.src ? "none" : "flex" }}
+                  className={`w-full aspect-video rounded-xl border items-center justify-center ${
+                    dark ? "border-gray-800 bg-gray-900 text-gray-600" : "border-gray-200 bg-gray-50 text-gray-400"
+                  }`}
+                >
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <circle cx="9" cy="10" r="1.5" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 15l-4.5-4.5L9 18" />
+                  </svg>
+                </div>
+                <figcaption className={`text-xs mt-1.5 ${dark ? "text-gray-500" : "text-gray-400"}`}>
+                  {tx(img.caption, lang)}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </FadeIn>
+      )}
+
+      {project.link && (
+        <FadeIn delay={0.4}>
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-8 text-sm font-medium px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors"
+          >
+            GitHub ↗
+          </a>
+        </FadeIn>
+      )}
+
+      {/* visor a pantalla completa (lightbox) */}
+      {zoom && (
+        <div
+          onClick={() => setZoom(null)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 cursor-zoom-out"
+          style={{ background: "rgba(0,0,0,.85)" }}
+        >
+          <button
+            onClick={() => setZoom(null)}
+            className="absolute top-4 right-4 text-white/80 hover:text-white"
+            aria-label={t.cerrar}
+          >
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <img
+            src={zoom.src}
+            alt={zoom.caption}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[85vh] rounded-lg shadow-2xl cursor-default"
+          />
+          {zoom.caption && (
+            <p className="text-white/70 text-sm mt-3 text-center">{zoom.caption}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
 
 /* ────────────────────────────────────────────────────────────────
    ABOUT
