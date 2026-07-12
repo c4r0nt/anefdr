@@ -39,6 +39,8 @@ const T = {
     experiencia: "Experiencia",
     educacion: "Educación",
     proyectos: "Proyectos",
+    verTodos: "Ver todos los proyectos",
+    proyectosSub: "Herramientas de seguridad que he ido construyendo.",
     volver: "← Volver",
     galeria: "Galería",
     ampliar: "Ampliar imagen",
@@ -80,6 +82,8 @@ const T = {
     experiencia: "Experience",
     educacion: "Education",
     proyectos: "Projects",
+    verTodos: "See all projects",
+    proyectosSub: "Security tools I have been building.",
     volver: "← Back",
     galeria: "Gallery",
     ampliar: "Enlarge image",
@@ -248,6 +252,72 @@ const PROYECTOS = [
       { src: "/img/phishcheck-json.png", caption: { es: "Salida en JSON para integrar con otras herramientas", en: "JSON output to integrate with other tools" } },
     ],
     link: "https://github.com/c4r0nt/PhishCheck",
+  },
+  {
+    id: "netscope",
+    nombre: { es: "NetScope", en: "NetScope" },
+    desc: {
+      es: "Auditor de red asíncrono en Python: descubre hosts y escanea puertos identificando servicios por banner.",
+      en: "Async network auditor in Python: discovers hosts and scans ports, fingerprinting services by banner.",
+    },
+    pills: [
+      { name: "Python", color: "#3b82f6" },
+      { name: "asyncio", color: "#0ea5e9" },
+      { name: "Networking", color: "#22c55e" },
+    ],
+    contenido: {
+      es: [
+        "NetScope es un auditor de red escrito en Python que descubre hosts vivos y escanea puertos identificando los servicios por el fingerprint del banner. Está construido sobre asyncio, así que es rápido incluso con muchos puertos, y ofrece la salida en tres formatos —consola, JSON y CSV— lista para integrar en pipelines o en un SIEM.",
+        "El descubrimiento de hosts se hace por TCP ping en lugar de ICMP, lo que permite funcionar sin privilegios de root, y admite notación CIDR para barrer redes enteras (192.168.1.0/24). Para el fingerprint de servicios combina el puerto conocido con el banner real, dando prioridad al banner como evidencia frente a la simple convención del número de puerto.",
+        "En el diseño cuidé cosas propias de una herramienta seria: un asyncio.Semaphore para acotar la concurrencia y no saturar el objetivo, la salida desacoplada del escaneo (para poder añadir formatos nuevos fácilmente) y una suite de tests que levanta servidores TCP reales en localhost, de forma que las pruebas no escanean nada externo.",
+        "Es la evolución natural del módulo de fingerprinting de CyberToolKit: lo que allí era un script en Bash, aquí es un paquete Python instalable, asíncrono y con tests.",
+      ],
+      en: [
+        "NetScope is a network auditor written in Python that discovers live hosts and scans ports, identifying services by their banner fingerprint. It's built on asyncio, so it's fast even with many ports, and offers output in three formats —console, JSON and CSV— ready to integrate into pipelines or a SIEM.",
+        "Host discovery uses TCP ping instead of ICMP, which lets it run without root privileges, and supports CIDR notation to sweep whole networks (192.168.1.0/24). For service fingerprinting it combines the known port with the real banner, prioritising the banner as evidence over the mere convention of the port number.",
+        "In the design I took care of things you'd expect from a serious tool: an asyncio.Semaphore to bound concurrency and avoid overwhelming the target, output decoupled from scanning (so new formats are easy to add), and a test suite that spins up real TCP servers on localhost, so tests never scan anything external.",
+        "It's the natural evolution of CyberToolKit's fingerprinting module: what was a Bash script there is here an installable, asynchronous Python package with tests.",
+      ],
+    },
+    imagenes: [
+      { src: "/img/netscope-scan.png", caption: { es: "Escaneo de puertos y descubrimiento de hosts", en: "Port scan and host discovery" } },
+      { src: "/img/netscope-json.png", caption: { es: "Salida en JSON, lista para un SIEM o pipeline", en: "JSON output, ready for a SIEM or pipeline" } },
+    ],
+    link: "https://github.com/c4r0nt/netscope",
+  },
+  {
+    id: "osintguard",
+    nombre: { es: "OSINTGuard", en: "OSINTGuard" },
+    desc: {
+      es: "Kit defensivo de auto-auditoría OSINT: revisa qué expones tú (metadatos, brechas, huella de usuario) antes de que lo vea otro.",
+      en: "Defensive OSINT self-audit kit: check what you expose (metadata, breaches, username footprint) before someone else does.",
+    },
+    pills: [
+      { name: "Python", color: "#3b82f6" },
+      { name: "OSINT", color: "#8b5cf6" },
+      { name: "Privacidad", color: "#ef4444" },
+    ],
+    contenido: {
+      es: [
+        "OSINTGuard es un kit defensivo que reúne tres herramientas para auditar tu propia exposición pública antes de que lo haga otra persona. Está pensado desde el respeto a la privacidad: no geolocaliza personas, no agrega dossiers ni extrae datos de perfiles; solo comprueba lo que tú mismo expones.",
+        "El módulo exif analiza los metadatos de una foto (GPS, dispositivo, fecha, software) y avisa de qué está filtrando, con un resumen de riesgos de privacidad y recordatorio de limpiarlos antes de publicar.",
+        "El módulo breach comprueba si una contraseña ha aparecido en brechas conocidas usando el modelo de k-anonymity de Pwned Passwords: calcula el hash SHA-1 y solo envía los cinco primeros caracteres del hash, de modo que la contraseña nunca sale del equipo. También comprueba emails contra HaveIBeenPwned.",
+        "El módulo footprint revisa en qué plataformas públicas existe un nombre de usuario, marcando encontrado / no existe / incierto, y avisando de los sitios que pueden dar falsos positivos.",
+        "Técnicamente, las funciones de red se inyectan en los módulos, lo que permite testear toda la lógica sin tocar internet: los tests generan una imagen con GPS real, mockean la red en las comprobaciones de brechas y validan la huella contra un perfil real. Ningún test consulta datos de terceros.",
+      ],
+      en: [
+        "OSINTGuard is a defensive kit bringing together three tools to audit your own public exposure before someone else does. It's designed with privacy in mind: it doesn't geolocate people, build dossiers or extract profile data; it only checks what you yourself expose.",
+        "The exif module analyses a photo's metadata (GPS, device, date, software) and warns what it's leaking, with a privacy risk summary and a reminder to strip it before publishing.",
+        "The breach module checks whether a password has appeared in known breaches using Pwned Passwords' k-anonymity model: it computes the SHA-1 hash and only sends the first five characters, so the password never leaves your machine. It also checks emails against HaveIBeenPwned.",
+        "The footprint module checks which public platforms a username exists on, marking found / not found / uncertain, and warning about sites that can give false positives.",
+        "Technically, the network functions are injected into the modules, which lets all the logic be tested without touching the internet: tests generate an image with real GPS, mock the network in breach checks and validate the footprint against a real profile. No test queries third-party data.",
+      ],
+    },
+    imagenes: [
+      { src: "/img/osintguard-exif.png", caption: { es: "Análisis EXIF con detección de GPS y riesgos", en: "EXIF analysis with GPS and risk detection" } },
+      { src: "/img/osintguard-breach.png", caption: { es: "Comprobación de brechas (k-anonymity) y huella de usuario", en: "Breach check (k-anonymity) and username footprint" } },
+    ],
+    link: "https://github.com/c4r0nt/osintguard",
   },
 ];
 
@@ -1031,6 +1101,32 @@ const ProjectDetail = ({ project, dark, lang, t, onBack }) => {
 };
 
 /* ────────────────────────────────────────────────────────────────
+   TODOS LOS PROYECTOS (página dedicada)
+──────────────────────────────────────────────────────────────── */
+const AllProjects = ({ dark, lang, t, goTo }) => (
+  <div>
+    <FadeIn>
+      <button
+        onClick={() => goTo("about")}
+        className={`text-sm mb-6 transition-colors ${dark ? "text-gray-400 hover:text-white" : "text-gray-500 hover:text-gray-900"}`}
+      >
+        {t.volver}
+      </button>
+      <h1 className="text-3xl font-bold">{t.proyectos}</h1>
+      <p className="text-sm sm:text-base leading-relaxed mb-6 mt-1">{t.proyectosSub}</p>
+    </FadeIn>
+
+    <FadeIn delay={0.15}>
+      <div className="space-y-5">
+        {PROYECTOS.map((p) => (
+          <ProjectRow key={p.id} project={p} dark={dark} lang={lang} onOpen={(id) => goTo("project:" + id)} />
+        ))}
+      </div>
+    </FadeIn>
+  </div>
+);
+
+/* ────────────────────────────────────────────────────────────────
    ABOUT
 ──────────────────────────────────────────────────────────────── */
 const About = ({ dark, lang, t, goTo }) => {
@@ -1059,9 +1155,18 @@ const About = ({ dark, lang, t, goTo }) => {
       title: t.proyectos,
       body: (
         <div className="space-y-5">
-          {PROYECTOS.map((p) => (
+          {PROYECTOS.slice(0, 2).map((p) => (
             <ProjectRow key={p.id} project={p} dark={dark} lang={lang} onOpen={(id) => goTo("project:" + id)} />
           ))}
+          <button
+            onClick={() => goTo("projects")}
+            className={`group flex items-center gap-1.5 text-sm font-medium transition-colors ${
+              dark ? "text-blue-400 hover:text-blue-300" : "text-blue-600 hover:text-blue-500"
+            }`}
+          >
+            {t.verTodos} ({PROYECTOS.length})
+            <span className="transition-transform group-hover:translate-x-0.5">→</span>
+          </button>
         </div>
       ),
     },
@@ -1503,6 +1608,7 @@ export default function App() {
     const titles = {
       home: PERFIL.nombre,
       about: `${t.aboutTitle} — ${PERFIL.nombre}`,
+      projects: `${t.proyectos} — ${PERFIL.nombre}`,
       contact: `${t.contactTitle} — ${PERFIL.nombre}`,
     };
     document.title = proyecto ? `${tx(proyecto.nombre, lang)} — ${PERFIL.nombre}` : titles[renderPage] || PERFIL.nombre;
@@ -1524,17 +1630,18 @@ export default function App() {
     : null;
 
   const contenido = proyectoActivo ? (
-    <ProjectDetail project={proyectoActivo} dark={dark} lang={lang} t={t} onBack={() => goTo("about")} />
+    <ProjectDetail project={proyectoActivo} dark={dark} lang={lang} t={t} onBack={() => goTo("projects")} />
   ) : (
     {
       home: <Home dark={dark} lang={lang} t={t} />,
       about: <About dark={dark} lang={lang} t={t} goTo={goTo} />,
+      projects: <AllProjects dark={dark} lang={lang} t={t} goTo={goTo} />,
       contact: <Contact dark={dark} lang={lang} t={t} />,
     }[renderPage]
   );
 
-  // en la nav, las páginas de proyecto se consideran parte de "Sobre mí"
-  const navPage = page.startsWith("project:") ? "about" : page;
+  // en la nav, las páginas de proyecto y "todos los proyectos" cuentan como "Sobre mí"
+  const navPage = (page.startsWith("project:") || page === "projects") ? "about" : page;
 
   return (
     <div
